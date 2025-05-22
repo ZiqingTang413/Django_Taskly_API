@@ -39,9 +39,11 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "rest_framework",
+    # the following 3 apps are for oauth2(jwt and social login)
     "oauth2_provider",
     "social_django",
     # "rest_framework_social_oauth2",
+    "drf_social_oauth2",
     "django_extensions",
 ]
 
@@ -68,6 +70,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                # the following 2 are for oauth2
                 "social_django.context_processors.backends",
                 "social_django.context_processors.login_redirect",
             ],
@@ -129,7 +132,13 @@ STATIC_URL = "static/"
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
-
+# for oauth2
+AUTHENTICATION_BACKENDS = (
+    "django.contrib.auth.backends.ModelBackend",
+    # "rest_framework_social_oauth2.backends.DjangoOAuth2",
+    # "rest_framework_social_oauth2.backends.DjangoOAuth2",
+    "drf_social_oauth2.backends.DjangoOAuth2",
+)
 REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticatedOrReadOnly",
@@ -139,13 +148,17 @@ REST_FRAMEWORK = {
         # Rest Framework Authentication Classes
         "rest_framework.authentication.BasicAuthentication",
         "rest_framework.authentication.SessionAuthentication",
-        # OAUTHw Authentication Classes
-        # "oauth2_provider.contrib.rest_framework.OAuth2Authentication",
+        # OAUTH2 Authentication Classes - let django use oauth2
+        "oauth2_provider.contrib.rest_framework.OAuth2Authentication",
         # "rest_framework_social_oauth2.authentication.SocialAuthentication",
+        "drf_social_oauth2.authentication.SocialAuthentication",
     ],
 }
 
-AUTHENTICATION_BACKENDS = (
-    "django.contrib.auth.backends.ModelBackend",
-    # "rest_framework_social_oauth2.backends.DjangoOAuth2",
-)
+
+# OAUTH2_PROVIDER = {"OAUTH2_BACKEND": "oauth2_provider.oauth2_backends.JSONOAuthLibCore"}
+
+# 明确指定admin登录URL
+# from django.urls import reverse_lazy
+
+# LOGIN_URL = reverse_lazy("admin:login")
