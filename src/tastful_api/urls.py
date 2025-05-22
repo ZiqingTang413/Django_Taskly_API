@@ -23,16 +23,16 @@ from users import router as users_api_router
 
 
 auth_api_urls = [
-    # path(r"", include("oauth2_provider.urls", namespace="oauth2_provider")),
-    path(r"", include("rest_framework_social_oauth2.urls")),
+    # path(r"", include("rest_framework_social_oauth2.urls")),
+    re_path(r"", include("drf_social_oauth2.urls", namespace="drf")),
 ]
 if settings.DEBUG:
     auth_api_urls.append(path(r"verify/", include("rest_framework.urls")))
 
 
 api_url_patterns = [
-    # path(r"auth/", include(auth_api_urls)),
-    re_path(r"^auth/", include("drf_social_oauth2.urls", namespace="drf")),
+    path(r"auth/", include(auth_api_urls)),
+    # re_path(r"^auth/", include("drf_social_oauth2.urls", namespace="drf")),
     path("accounts/", include(users_api_router.router.urls)),
 ]
 
