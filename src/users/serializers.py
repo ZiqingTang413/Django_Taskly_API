@@ -4,6 +4,10 @@ from rest_framework import serializers
 
 
 class ProfileSerializer(serializers.ModelSerializer):
+    user = serializers.HyperlinkedRelatedField(
+        read_only=True, many=False, view_name="user-detail"
+    )
+
     class Meta:
         model = Profile
         fields = ["url", "id", "user", "image"]
@@ -20,6 +24,8 @@ class UserSerializer(serializers.ModelSerializer):
     username = serializers.CharField(
         read_only=True
     )  # read_only: cannot be updated by user
+
+    profile = ProfileSerializer(read_only=True)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -86,4 +92,5 @@ class UserSerializer(serializers.ModelSerializer):
             "first_name",
             "last_name",
             "old_password",
+            "profile",
         ]

@@ -3,7 +3,7 @@ from rest_framework import permissions
 
 class IsUserOwnerOrGetAndPostOnly(permissions.BasePermission):
     """
-    Custom Permissions for UserViewSet to only allow user to edit their own profile.
+    Custom Permissions for UserViewSet to only allow user to edit their own User.
     Autenticated User cannot create new user through POST
     Otherwise, Get and Post Only.
     """
@@ -25,5 +25,29 @@ class IsUserOwnerOrGetAndPostOnly(permissions.BasePermission):
             return True
         if not request.user.is_anonymous:  # user is authenticated
             return request.user == obj
+
+        return False
+
+
+class IsProfileOwnerOrGetOnly(permissions.BasePermission):
+    """
+    All User: cannot create new profile through POST
+    Authenticaed User: can modify their own Profile
+    Unauthenticaed User: read only
+    """
+
+    def has_permission(self, request, view):
+        if request.method in permissions.SAFE_METHODS:  # GET/HEAD/OPTIONS no post
+            return True
+        if request.method == "POST":  # no user can create new profile
+            print("vyudsbvuin")
+            return False
+        return True
+
+    def has_object_permission(self, request, view, obj):
+        if request.method in permissions.SAFE_METHODS:  # GET/POST/HEAD/OPTIONS
+            return True
+        if not request.user.is_anonymous:  # user is authenticated
+            return request.user.profile == obj
 
         return False

@@ -1,10 +1,10 @@
 # from django.contrib.auth.models import User
 from .models import User, Profile
-from rest_framework import viewsets
+from rest_framework import viewsets, mixins
 
 from .serializers import UserSerializer, ProfileSerializer
 
-from .permissions import IsUserOwnerOrGetAndPostOnly
+from .permissions import IsUserOwnerOrGetAndPostOnly, IsProfileOwnerOrGetOnly
 
 from rest_framework.permissions import IsAuthenticated
 
@@ -24,6 +24,12 @@ class UserViewSet(viewsets.ModelViewSet):
     serializer_class = UserSerializer
 
 
-class ProfileViewSet(viewsets.ModelViewSet):
+# class ProfileViewSet(viewsets.ModelViewSet):
+class ProfileViewSet(
+    viewsets.GenericViewSet, mixins.RetrieveModelMixin, mixins.UpdateModelMixin
+):
+    permission_classes = [
+        IsProfileOwnerOrGetOnly,
+    ]
     queryset = Profile.objects.all()
     serializer_class = ProfileSerializer
