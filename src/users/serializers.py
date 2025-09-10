@@ -1,6 +1,12 @@
 # from django.contrib.auth.models import User
-from .models import User
+from .models import User, Profile
 from rest_framework import serializers
+
+
+class ProfileSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Profile
+        fields = ["url", "id", "user", "image"]
 
 
 class UserSerializer(serializers.ModelSerializer):
