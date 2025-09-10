@@ -14,5 +14,11 @@ class UserViewSet(viewsets.ModelViewSet):
         # IsAuthenticated,
         IsUserOwnerOrGetAndPostOnly,
     ]
+    """
+    Let DRF know which model objects it should query from the database
+    When you call /users/ (GET request), the ViewSet will run User.objects.all() under the hood 
+    → serialize it 
+    → return JSON of all users.
+    """
     queryset = User.objects.all()
     serializer_class = UserSerializer

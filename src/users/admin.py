@@ -4,7 +4,10 @@ from .models import User, Profile
 
 
 class ProfileAdmin(admin.ModelAdmin):
-    readonly_fields = ("id",)
+    readonly_fields = (
+        "id",
+        "user",
+    )
 
 
 admin.site.register(User, UserAdmin)

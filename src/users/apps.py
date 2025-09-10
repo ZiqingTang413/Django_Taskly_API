@@ -7,3 +7,6 @@ class UsersConfig(AppConfig):
 
     def ready(self):
         import users.signals
+
+        """By default, Django wont know about your signals.py file.
+        Importing it inside ready() makes sure that all signal handlers in users/signals.py are registered"""

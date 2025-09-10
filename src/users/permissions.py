@@ -8,7 +8,9 @@ class IsUserOwnerOrGetAndPostOnly(permissions.BasePermission):
     Otherwise, Get and Post Only.
     """
 
-    def has_permission(self, request, view):
+    def has_permission(
+        self, request, view
+    ):  # has_permission is only called on GET and POST request
         if request.method in permissions.SAFE_METHODS:  # GET/HEAD/OPTIONS no post
             return True
         # print(f"request method : {request.method}\n request path: {request.path}")

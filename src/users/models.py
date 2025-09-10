@@ -26,7 +26,7 @@ user_profile_image_path = GenerateProfileImagePath()
 
 
 class User(AbstractUser):
-    email = models.EmailField(unique=True)
+    email = models.EmailField(unique=True)  # email has to be unique
 
 
 # every user has a profile
