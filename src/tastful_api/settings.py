@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     "django.contrib.admin",
     "users",
     "house",
+    "task",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
