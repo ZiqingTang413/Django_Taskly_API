@@ -1,9 +1,17 @@
 from .models import House
 from rest_framework import serializers
+from users.models import Profile
 
 
 class HouseSerializer(serializers.ModelSerializer):
     # members_count = serializers.IntegerField(read_only=True)
+    members = serializers.HyperlinkedRelatedField(
+        read_only=True, many=True, view_name="profile-detail"
+    )
+    # members = serializers.SerializerMethodField(read_only=True)
+    manager = serializers.HyperlinkedRelatedField(
+        many=False, view_name="profile-detail", queryset=Profile.objects.all()
+    )
 
     class Meta:
         model = House
@@ -16,7 +24,7 @@ class HouseSerializer(serializers.ModelSerializer):
             "manager",
             "description",
             # "members_count",
-            # "members",
+            "members",
             "points",
             "completed_tasks_count",
             "notcompleted_tasks_count",
@@ -25,5 +33,8 @@ class HouseSerializer(serializers.ModelSerializer):
             "points",
             "completed_tasks_count",
             "notcompleted_tasks_count",
-            "members_count",
+            # "members_count",
         ]
+
+    # def get_members(self, obj):
+    #     return [profile.user.username for profile in obj.members.all()]
