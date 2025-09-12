@@ -21,6 +21,7 @@ from django.urls import path, include, re_path
 from django.conf.urls.static import static
 from users import router as users_api_router
 from house import router as house_api_router
+from task import router as task_api_router
 
 auth_api_urls = [
     # path(r"", include("rest_framework_social_oauth2.urls")),
@@ -35,6 +36,7 @@ api_url_patterns = [
     # re_path(r"^auth/", include("drf_social_oauth2.urls", namespace="drf")),
     path("accounts/", include(users_api_router.router.urls)),
     path("house/", include(house_api_router.router.urls)),
+    path("task/", include(task_api_router.router.urls)),
 ]
 
 urlpatterns = [

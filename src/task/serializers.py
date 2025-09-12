@@ -18,7 +18,7 @@ class TaskListSerializer(serializers.ModelSerializer):
             "id",
             "house",
             "name",
-            "decription",
+            "description",
             "status",
             "created_on",
             "created_by",
