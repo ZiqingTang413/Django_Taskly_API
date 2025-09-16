@@ -1,7 +1,7 @@
 from rest_framework import viewsets, mixins, status
 from .serializers import TaskListSerializer, TaskSerializer, AttachmentSerializer
 from django.db import models
-
+from django.utils import timezone
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
@@ -91,28 +91,48 @@ class TaskViewSet(viewsets.ModelViewSet):
             task_list__house__in=managed_house_qs | member_house_qs
         )
 
-    @action(detail=True, methods=["post"], name="Complete", permission_classes=[])
-    def complete(self, request, pk=None):
+    @action(
+        detail=True, methods=["patch"], name="update task status", permission_classes=[]
+    )
+    def update_task_status(self, request, pk=None):
         try:
             task = self.get_object()
             user_profile = request.user.profile
-            print("task.status: ", task.status)
-            # user can only join one house(but a house can have multiple members)
-            if task.status == "NC":
+            new_status = request.data["status"]
+            if new_status == "NC":
+                if task.status == "C":
+                    task.status = "NC"
+                    task.completed_on = None
+                    task_completed_by = None
 
-                task.status = "C"
-
-                task.save()
-                return Response(status=status.HTTP_204_NO_CONTENT)
-            elif task.status == "C":
+                else:
+                    return Response(
+                        {"detail": "Task is already marked as not complete"},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+            elif new_status == "C":
+                if task.status == "NC":
+                    task.status = "C"
+                    task.completed_on = timezone.now()
+                    task.completed_by = user_profile
+                else:
+                    return Response(
+                        {"detail": "Task is already marked as complete"},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+            else:  # provide something outside NC or C
                 return Response(
-                    {"detail": "This task is already completed. "},
+                    {"detail": "Incorrect status provided"},
                     status=status.HTTP_400_BAD_REQUEST,
                 )
+
+            task.save()
+            serialzer = TaskSerializer(instance=task, context={"request": request})
+            return Response(serialzer.data, status=status.HTTP_200_OK)
         except Exception as e:
             return Response(
-                {"detail": "You do not have access to this task"},
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                {"detail": str(e)},
+                status=status.HTTP_400_BAD_REQUEST,
             )
 
 

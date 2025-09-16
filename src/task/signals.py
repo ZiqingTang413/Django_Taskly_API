@@ -12,13 +12,13 @@ def update_house_points(sender, instance, created, **kwargs):
     house.save()
 
 
-# @receiver(post_save, sender=Task)
-# def update_tasklist_status(sender, instance, created, **kwargs):
-#     task_list = instance.task_list
-#     is_complete = True
-#     for task in task_list.tasks.all():
-#         if task.status != COMPLETE:
-#             is_complete = False
-#             break
-#     task_list.status = COMPLETE if is_complete else NOT_COMPLETE
-#     task_list.save()
+@receiver(post_save, sender=Task)
+def update_tasklist_status(sender, instance, created, **kwargs):
+    task_list = instance.task_list
+    is_complete = True
+    for task in task_list.tasks.all():
+        if task.status != COMPLETE:
+            is_complete = False
+            break
+    task_list.status = COMPLETE if is_complete else NOT_COMPLETE
+    task_list.save()
