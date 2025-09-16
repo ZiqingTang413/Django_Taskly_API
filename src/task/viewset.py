@@ -1,8 +1,14 @@
 from rest_framework import viewsets, mixins
-from .serializers import TaskListSerializer
+from .serializers import TaskListSerializer, TaskSerializer, AttachmentSerializer
+from django.db import models
 
 from .models import TaskList, Task, Attachment
-from .permissions import IsAllowedToTditTaskListElseNone
+from .permissions import (
+    IsAllowedToEditTaskListElseNone,
+    IsAllowedToEditTaskElseNone,
+    IsAllowedToEditAttachmentElseNone,
+)
+from house.models import House
 
 
 class TaskListViewSet(
@@ -14,7 +20,84 @@ class TaskListViewSet(
     viewsets.GenericViewSet,
 ):
     permission_classes = [
-        IsAllowedToTditTaskListElseNone,
+        IsAllowedToEditTaskListElseNone,
     ]
     queryset = TaskList.objects.all()
     serializer_class = TaskListSerializer
+
+    # def get_queryset(self):
+    #     """
+    #     Only list tasklists of the house that the user created
+    #     """
+    #     queryset = super(TaskListViewSet, self).get_queryset()
+    #     user_profile = self.request.user.profile
+    #     updated_queryset = queryset.filter(created_by=user_profile)
+    #     return updated_queryset
+    def get_queryset(self):
+        """
+        Return tasklists that belong to houses where the user is
+        either the manager or a member
+        """
+
+        user_profile = self.request.user.profile
+
+        # if hasattr(user_profile, "managed_house") and user_profile.managed_house:
+        #     print("___123_____")
+        #     # user is a manager, show tasklists of the house they manage
+        #     return TaskList.objects.filter(house=user_profile.managed_house)
+        # elif user_profile.house:
+        #     print("___456_____")
+        #     # user is a member, show tasklists of the house they belong to
+        #     return TaskList.objects.filter(house=user_profile.house)
+
+        # return TaskList.objects.none()
+        # 获取用户管理的房子列表（可能是空）
+        managed_house_qs = House.objects.filter(manager=user_profile)
+
+        # 获取用户是成员的房子列表（可能是空）
+        member_house_qs = House.objects.filter(members=user_profile)
+
+        # 返回这些房子下的所有 tasklists
+        return TaskList.objects.filter(house__in=managed_house_qs | member_house_qs)
+
+
+class TaskViewSet(viewsets.ModelViewSet):
+    permission_classes = [
+        IsAllowedToEditTaskElseNone,
+    ]
+    queryset = Task.objects.all()
+    serializer_class = TaskSerializer
+
+    def get_queryset(self):
+        """
+        Return tasklists that belong to houses where the user is
+        either the manager or a member
+        """
+
+        user_profile = self.request.user.profile
+
+        # 获取用户管理的房子列表（可能是空）
+        managed_house_qs = House.objects.filter(manager=user_profile)
+
+        # 获取用户是成员的房子列表（可能是空）
+        member_house_qs = House.objects.filter(members=user_profile)
+
+        # 返回这些房子下的所有 tasklists
+        return Task.objects.filter(
+            task_list__house__in=managed_house_qs | member_house_qs
+        )
+
+
+class AttachmentViewSet(
+    mixins.CreateModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.UpdateModelMixin,
+    mixins.DestroyModelMixin,
+    mixins.ListModelMixin,
+    viewsets.GenericViewSet,
+):
+    permission_classes = [
+        IsAllowedToEditAttachmentElseNone,
+    ]
+    queryset = Attachment.objects.all()
+    serializer_class = AttachmentSerializer
