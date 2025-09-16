@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     # "rest_framework_social_oauth2",
     "drf_social_oauth2",
     "django_extensions",
+    "django_filters",
 ]
 
 MIDDLEWARE = [

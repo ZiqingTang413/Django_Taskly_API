@@ -1,8 +1,9 @@
-from rest_framework import viewsets, status
+from rest_framework import viewsets, status, filters
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from .models import House
 from .serializers import HouseSerializer
+from django_filters.rest_framework import DjangoFilterBackend
 
 from .permissions import IsHouseManagerOrNone
 from users.models import User
@@ -14,6 +15,22 @@ class HouseViewSet(viewsets.ModelViewSet):
         IsHouseManagerOrNone,
     ]
     serializer_class = HouseSerializer
+
+    filter_backends = [
+        filters.SearchFilter,
+        DjangoFilterBackend,
+        filters.OrderingFilter,
+    ]
+    search_fields = ["name", "description"]
+
+    filterset_fields = [
+        "members",
+    ]
+    ordering_fields = [
+        "points",
+        "completed_tasks_conut",
+        "notcompleted_tasks_count",
+    ]
 
     # every authenticated user can join and leave
     @action(detail=True, methods=["post"], name="Join", permission_classes=[])

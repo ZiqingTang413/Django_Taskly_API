@@ -1,10 +1,10 @@
-from rest_framework import viewsets, mixins, status
+from rest_framework import viewsets, mixins, status, filters
 from .serializers import TaskListSerializer, TaskSerializer, AttachmentSerializer
 from django.db import models
 from django.utils import timezone
 from rest_framework.decorators import action
 from rest_framework.response import Response
-
+from django_filters.rest_framework import DjangoFilterBackend
 
 from .models import TaskList, Task, Attachment
 from .permissions import (
@@ -71,6 +71,16 @@ class TaskViewSet(viewsets.ModelViewSet):
     ]
     queryset = Task.objects.all()
     serializer_class = TaskSerializer
+
+    # flitered by status
+    filter_backends = [filters.SearchFilter, DjangoFilterBackend]
+    search_fields = [
+        "name",
+        "status",
+    ]
+    filterset_fields = [
+        "status",
+    ]
 
     def get_queryset(self):
         """
