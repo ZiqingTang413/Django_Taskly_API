@@ -10,6 +10,9 @@ class TaskListSerializer(serializers.ModelSerializer):
     created_by = serializers.HyperlinkedRelatedField(
         read_only=True, many=False, view_name="profile-detail"
     )
+    tasks = serializers.HyperlinkedRelatedField(
+        read_only=True, many=True, view_name="task-detail"
+    )
 
     class Meta:
         model = TaskList
@@ -22,6 +25,7 @@ class TaskListSerializer(serializers.ModelSerializer):
             "status",
             "created_on",
             "created_by",
+            "tasks",
         ]
         read_only_fields = [
             "created_on",
@@ -39,6 +43,31 @@ class TaskSerializer(serializers.ModelSerializer):
     task_list = serializers.HyperlinkedRelatedField(
         queryset=TaskList.objects.all(), many=False, view_name="tasklist-detail"
     )
+    attachments = serializers.HyperlinkedRelatedField(
+        queryset=TaskList.objects.all(), many=True, view_name="attachment-detail"
+    )
+
+    def validate_task_list(self, value):
+        user_profile = self.context["request"].user.profile
+
+        # print("-------")
+        # print(user_profile.house.lists.all())
+        # print("value: ", value not in user_profile.managed_house.lists.all())
+        # print("-------")
+        if (
+            value not in user_profile.house.lists.all()
+            and value not in user_profile.managed_house.lists.all()
+        ):
+
+            raise serializers.ValidationError("You do not have access for this house ")
+        return value
+
+    def create(self, validated_data):
+        user_profile = self.context["request"].user.profile
+        task = Task.objects.create(**validated_data)
+        task.created_by = user_profile
+        task.save()
+        return task
 
     class Meta:
         model = Task
@@ -53,6 +82,7 @@ class TaskSerializer(serializers.ModelSerializer):
             "created_by",
             "completed_by",
             "task_list",
+            "attachments",
         ]
         read_only_fields = ["created_on", "created_by", "completed_on", "completed_by"]
 

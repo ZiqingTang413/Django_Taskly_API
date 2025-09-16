@@ -1,6 +1,10 @@
-from rest_framework import viewsets, mixins
+from rest_framework import viewsets, mixins, status
 from .serializers import TaskListSerializer, TaskSerializer, AttachmentSerializer
 from django.db import models
+
+from rest_framework.decorators import action
+from rest_framework.response import Response
+
 
 from .models import TaskList, Task, Attachment
 from .permissions import (
@@ -16,7 +20,7 @@ class TaskListViewSet(
     mixins.RetrieveModelMixin,
     mixins.UpdateModelMixin,
     mixins.DestroyModelMixin,
-    mixins.ListModelMixin,
+    # mixins.ListModelMixin,
     viewsets.GenericViewSet,
 ):
     permission_classes = [
@@ -87,13 +91,37 @@ class TaskViewSet(viewsets.ModelViewSet):
             task_list__house__in=managed_house_qs | member_house_qs
         )
 
+    @action(detail=True, methods=["post"], name="Complete", permission_classes=[])
+    def complete(self, request, pk=None):
+        try:
+            task = self.get_object()
+            user_profile = request.user.profile
+            print("task.status: ", task.status)
+            # user can only join one house(but a house can have multiple members)
+            if task.status == "NC":
+
+                task.status = "C"
+
+                task.save()
+                return Response(status=status.HTTP_204_NO_CONTENT)
+            elif task.status == "C":
+                return Response(
+                    {"detail": "This task is already completed. "},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+        except Exception as e:
+            return Response(
+                {"detail": "You do not have access to this task"},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
 
 class AttachmentViewSet(
     mixins.CreateModelMixin,
     mixins.RetrieveModelMixin,
     mixins.UpdateModelMixin,
     mixins.DestroyModelMixin,
-    mixins.ListModelMixin,
+    # mixins.ListModelMixin,
     viewsets.GenericViewSet,
 ):
     permission_classes = [

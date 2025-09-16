@@ -74,8 +74,8 @@ class IsAllowedToEditTaskElseNone(permissions.BasePermission):
         user_profile = request.user.profile
         house = obj.task_list.house
         # 1. only manager or member can read
-        print("house manager: ", house.manager)
-        print("house member: ", house.members.all())
+        # print("house manager: ", house.manager)
+        # print("house member: ", house.members.all())
         if not (user_profile == house.manager or user_profile in house.members.all()):
             return False
 

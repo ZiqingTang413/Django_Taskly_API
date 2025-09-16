@@ -12,6 +12,9 @@ class HouseSerializer(serializers.ModelSerializer):
     manager = serializers.HyperlinkedRelatedField(
         many=False, view_name="profile-detail", queryset=Profile.objects.all()
     )
+    tasklists = serializers.HyperlinkedRelatedField(
+        read_only=True, many=True, view_name="tasklist-detail", source="lists"
+    )
 
     class Meta:
         model = House
@@ -25,6 +28,7 @@ class HouseSerializer(serializers.ModelSerializer):
             "description",
             # "members_count",
             "members",
+            "tasklists",
             "points",
             "completed_tasks_count",
             "notcompleted_tasks_count",
