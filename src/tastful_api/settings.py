@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     "users",
     "house",
     "task",
+    "background_jobs",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
@@ -50,6 +51,7 @@ INSTALLED_APPS = [
     "drf_social_oauth2",
     "django_extensions",
     "django_filters",
+    "background_task",
 ]
 
 MIDDLEWARE = [
@@ -173,7 +175,7 @@ REST_FRAMEWORK = {
 MEDIA_ROOT = os.path.join(BASE_DIR, "media/")
 MEDIA_URL = "/media/"
 
-DEFAULT_FILE_STORAGE = "storages.backends.gcloud.GoogleCloudStorage"
-GS_BUCKET_NAME = "prod_taskly_api_bucket"
-GS_FILE_OVERRIDE = True
-GS_CREDENTIALS = service_account.from_service_account_file("credentials.json")
+# DEFAULT_FILE_STORAGE = "storages.backends.gcloud.GoogleCloudStorage"
+# GS_BUCKET_NAME = "prod_taskly_api_bucket"
+# GS_FILE_OVERRIDE = True
+# GS_CREDENTIALS = service_account.from_service_account_file("credentials.json")
